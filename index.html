@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>PÉRIHÉLIE</title>
+<meta name="claude:search" content="Jeu de puzzle de fronde gravitationnelle : on tire une comète à travers des planètes, trous noirs et étoiles répulsives pour atteindre un portail en ramassant des éclats. Visuels spatiaux sombres avec une grille d'espace-temps qui se déforme, son synthétisé. Comprend 18 niveaux, un mode procédural infini et un éditeur de niveaux partageables. Genre : physics puzzle, gravity slingshot, orbital mechanics game.">
+
+<meta name="description" content="Un puzzle de fronde gravitationnelle. Tends, vise, laisse l’espace-temps faire le reste.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='14' fill='%2367c8ff'/%3E%3Cellipse cx='32' cy='32' rx='29' ry='10' fill='none' stroke='%23ffd38a' stroke-width='3' transform='rotate(-25 32 32)'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<!-- Écran titre -->
+<div id="title" class="screen">
+  <div class="title-wrap">
+    <div class="kicker">un puzzle de mécanique céleste</div>
+    <h1>PÉRIH<span>É</span>LIE</h1>
+    <p class="tag">Tends la fronde. Vise. Laisse l’espace-temps faire le reste.</p>
+    <nav class="menu">
+      <button id="btn-play" class="big">Jouer</button>
+      <button id="btn-drift">Dérive <small>systèmes infinis</small></button>
+      <button id="btn-editor">Éditeur <small>crée &amp; partage</small></button>
+    </nav>
+    <div id="drift-best" class="note"></div>
+  </div>
+  <div class="foot">Glisser pour viser · <kbd>Espace</kbd> accélérer · <kbd>R</kbd> recommencer · <kbd>M</kbd> son · <kbd>Échap</kbd> menu</div>
+</div>
+
+<!-- Sélection des niveaux -->
+<div id="select" class="screen">
+  <header class="sel-head">
+    <button id="btn-back" class="ghost">← Retour</button>
+    <h2>Trajectoires</h2>
+    <div class="total"><i class="gem"></i> <span id="star-total"></span></div>
+  </header>
+  <div id="chapters"></div>
+</div>
+
+<!-- Interface en jeu -->
+<div id="hud" class="screen">
+  <div class="hud-l">
+    <div id="lvl-chapter"></div>
+    <div id="lvl-name"></div>
+  </div>
+  <div class="hud-r">
+    <div id="shards" title="Éclats"></div>
+    <div class="att" title="Tirs"><span id="attempts">0</span> <small>tirs</small></div>
+    <button id="btn-hint" class="chip" title="Montrer le début d’une trajectoire qui marche">Indice</button>
+    <button id="btn-skip" class="chip" title="Système suivant">Passer</button>
+    <button id="btn-fast" class="ico" title="Accélérer (maintenir Espace)">»</button>
+    <button id="btn-restart" class="ico" title="Recommencer (R)">↺</button>
+    <button id="btn-mute" class="ico" title="Son (M)">♪</button>
+    <button id="btn-menu" class="ico" title="Menu (Échap)">☰</button>
+  </div>
+  <div id="hint"></div>
+</div>
+
+<!-- Victoire -->
+<div id="win">
+  <div class="panel">
+    <div id="win-title"></div>
+    <div id="win-stars"></div>
+    <div id="win-info"></div>
+    <div id="win-end">Tu as bouclé les 18 trajectoires. La Dérive t’attend : des systèmes infinis, tous solvables.</div>
+    <div class="row">
+      <button id="btn-retry" class="ghost">Rejouer</button>
+      <button id="btn-levels" class="ghost">Menu</button>
+      <button id="btn-next" class="big">Suivant</button>
+    </div>
+  </div>
+</div>
+
+<!-- Éditeur -->
+<div id="editor-bar" class="screen">
+  <div class="tools">
+    <button data-tool="planet" title="Planète (1)"><b class="sw planet"></b>Planète</button>
+    <button data-tool="blackhole" title="Trou noir (2)"><b class="sw bh"></b>Trou noir</button>
+    <button data-tool="repulsor" title="Étoile blanche (3)"><b class="sw rep"></b>Répulseur</button>
+    <button data-tool="shard" title="Éclat (4)"><b class="sw shard"></b>Éclat</button>
+    <button data-tool="wall" title="Mur — glisser (5)"><b class="sw wall"></b>Mur</button>
+    <button data-tool="start" title="Départ (6)"><b class="sw start"></b>Départ</button>
+    <button data-tool="goal" title="Portail (7)"><b class="sw goal"></b>Portail</button>
+    <button data-tool="erase" title="Gomme (8)"><b class="sw erase"></b>Gomme</button>
+    <span class="sep"></span>
+    <button id="ed-auto" title="Trouve une trajectoire et y place 3 éclats">✦ Éclats auto</button>
+    <button id="ed-share">Partager</button>
+    <button id="ed-clear">Vider</button>
+    <button id="ed-test" class="big">Tester ▸</button>
+    <button id="ed-quit" class="ico" title="Quitter">✕</button>
+  </div>
+  <div class="ed-help">Clic : placer · Glisser : déplacer · Molette : taille · <kbd>Maj</kbd>+molette : mettre en orbite · Clic droit : effacer</div>
+  <div id="ed-msg"></div>
+</div>
+
+<script src="js/physics.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/render.js"></script>
+<script src="js/procgen.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
